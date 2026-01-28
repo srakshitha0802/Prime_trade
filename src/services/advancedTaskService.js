@@ -44,6 +44,10 @@ const getAdvancedTasks = async (userId, userRole, filters = {}) => {
     sortOrder = 'desc'
   } = filters;
 
+  // Convert string parameters to integers
+  const pageNum = parseInt(page, 10) || 1;
+  const limitNum = parseInt(limit, 10) || 10;
+
   const where = {};
   
   if (userRole !== 'ADMIN') {
@@ -68,7 +72,7 @@ const getAdvancedTasks = async (userId, userRole, filters = {}) => {
     if (dueDateTo) where.dueDate.lte = new Date(dueDateTo);
   }
 
-  const skip = (page - 1) * limit;
+  const skip = (pageNum - 1) * limitNum;
 
   const [tasks, total] = await Promise.all([
     prisma.task.findMany({
@@ -83,7 +87,7 @@ const getAdvancedTasks = async (userId, userRole, filters = {}) => {
       },
       orderBy: { [sortBy]: sortOrder },
       skip,
-      take: limit,
+      take: limitNum,
     }),
     prisma.task.count({ where }),
   ]);
@@ -91,10 +95,10 @@ const getAdvancedTasks = async (userId, userRole, filters = {}) => {
   return {
     tasks,
     pagination: {
-      page,
-      limit,
+      page: pageNum,
+      limit: limitNum,
       total,
-      pages: Math.ceil(total / limit),
+      pages: Math.ceil(total / limitNum),
     },
   };
 };

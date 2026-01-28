@@ -19,11 +19,15 @@ const createNotification = async (userId, title, message, type = 'INFO') => {
 
 const getUserNotifications = async (userId, limit = 10, offset = 0) => {
   try {
+    // Convert to integers if they come as strings
+    const limitNum = parseInt(limit, 10) || 10;
+    const offsetNum = parseInt(offset, 10) || 0;
+    
     return await prisma.notification.findMany({
       where: { userId },
       orderBy: { createdAt: 'desc' },
-      take: limit,
-      skip: offset,
+      take: limitNum,
+      skip: offsetNum,
     });
   } catch (error) {
     console.error('Failed to get notifications:', error);
