@@ -1,6 +1,6 @@
 # Prime Trade API
 
-A production-ready REST API with authentication and role-based access control, built with Node.js, Express, PostgreSQL, and Prisma ORM.
+A production-ready REST API with authentication and role-based access control, built with Node.js, Express, PostgreSQL, and Prisma ORM.(For MACOS)
 
 ## Features
 
