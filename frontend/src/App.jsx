@@ -3,16 +3,14 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './components/Login'
 import Register from './components/Register'
 import Dashboard from './components/Dashboard'
-import AdvancedDashboard from './components/AdvancedDashboard'
 import './App.css'
 
 function App() {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [useAdvanced, setUseAdvanced] = useState(true)
 
   useEffect(() => {
-    const token = localStorage.getItem('accessToken')
+    const token = localStorage.getItem('token')
     const userData = localStorage.getItem('user')
     
     if (token && userData) {
@@ -21,17 +19,15 @@ function App() {
     setLoading(false)
   }, [])
 
-  const handleLogin = (userData, accessToken, refreshToken) => {
+  const handleLogin = (userData, token) => {
     setUser(userData)
-    localStorage.setItem('accessToken', accessToken)
-    localStorage.setItem('refreshToken', refreshToken)
+    localStorage.setItem('token', token)
     localStorage.setItem('user', JSON.stringify(userData))
   }
 
   const handleLogout = () => {
     setUser(null)
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('refreshToken')
+    localStorage.removeItem('token')
     localStorage.removeItem('user')
   }
 
@@ -45,47 +41,18 @@ function App() {
         <Routes>
           <Route 
             path="/login" 
-            element={!user ? <Login onLogin={handleLogin} useAdvanced={useAdvanced} /> : <Navigate to="/dashboard" />} 
+            element={!user ? <Login onLogin={handleLogin} /> : <Navigate to="/dashboard" />} 
           />
           <Route 
             path="/register" 
-            element={!user ? <Register onLogin={handleLogin} useAdvanced={useAdvanced} /> : <Navigate to="/dashboard" />} 
+            element={!user ? <Register onLogin={handleLogin} /> : <Navigate to="/dashboard" />} 
           />
           <Route 
             path="/dashboard" 
-            element={
-              user ? (
-                useAdvanced ? (
-                  <AdvancedDashboard user={user} onLogout={handleLogout} />
-                ) : (
-                  <Dashboard user={user} onLogout={handleLogout} />
-                )
-              ) : <Navigate to="/login" />
-            } 
+            element={user ? <Dashboard user={user} onLogout={handleLogout} /> : <Navigate to="/login" />} 
           />
           <Route path="/" element={<Navigate to={user ? "/dashboard" : "/login"} />} />
         </Routes>
-        
-        {/* Feature Toggle */}
-        <div style={{
-          position: 'fixed',
-          bottom: '20px',
-          right: '20px',
-          backgroundColor: 'white',
-          padding: '10px',
-          border: '1px solid #ddd',
-          borderRadius: '5px',
-          boxShadow: '0 2px 10px rgba(0,0,0,0.1)'
-        }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <input
-              type="checkbox"
-              checked={useAdvanced}
-              onChange={(e) => setUseAdvanced(e.target.checked)}
-            />
-            <span>Advanced Features</span>
-          </label>
-        </div>
       </div>
     </Router>
   )

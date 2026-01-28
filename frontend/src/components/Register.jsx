@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { authAPI } from '../utils/api'
+import axios from 'axios'
 
-function Register({ onLogin, useAdvanced }) {
+const API_BASE_URL = 'http://localhost:3000/api/v1'
+
+function Register({ onLogin }) {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -25,13 +27,10 @@ function Register({ onLogin, useAdvanced }) {
     setError('')
 
     try {
-      const response = useAdvanced ? 
-        await authAPI.register(formData) :
-        await (await import('../utils/api')).authAPI.register(formData)
+      const response = await axios.post(`${API_BASE_URL}/auth/register`, formData)
       
       if (response.data.success) {
-        const { user, accessToken, refreshToken } = response.data.data
-        onLogin(user, accessToken, refreshToken)
+        onLogin(response.data.data.user, response.data.data.token)
         navigate('/dashboard')
       }
     } catch (err) {
@@ -43,7 +42,7 @@ function Register({ onLogin, useAdvanced }) {
 
   return (
     <div style={{ maxWidth: '400px', margin: '50px auto', padding: '20px' }}>
-      <h2>Register ({useAdvanced ? 'Advanced' : 'Basic'})</h2>
+      <h2>Register</h2>
       <form onSubmit={handleSubmit}>
         <div style={{ marginBottom: '15px' }}>
           <label>Email:</label>
