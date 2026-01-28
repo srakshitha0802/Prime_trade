@@ -275,3 +275,5 @@ npx prisma generate
 
 ISC License
 # Prime_trade
+# Prime_trade
+# Prime_trade
